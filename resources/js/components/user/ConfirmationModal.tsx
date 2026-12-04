@@ -1,0 +1,144 @@
+import React, { useState, useEffect, useRef } from 'react';
+
+interface ConfirmationModalProps {
+  isOpen: boolean;
+  title: string;
+  message: string;
+  confirmText: string;
+  cancelText: string;
+  onConfirm: () => Promise<void> | void;
+  onCancel: () => void;
+  disabled?: boolean;
+  showSuccess?: boolean;
+  successMessage?: string;
+  showError?: boolean;
+  errorMessage?: string;
+}
+
+const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
+  isOpen,
+  title,
+  message,
+  confirmText,
+  cancelText,
+  onConfirm,
+  onCancel,
+  disabled = false,
+  showSuccess = false,
+  successMessage = "Operation completed successfully!",
+  showError = false,
+  errorMessage = "An error occurred. Please try again."
+}) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [showResult, setShowResult] = useState(false);
+  const [resultType, setResultType] = useState<'success' | 'error' | null>(null);
+
+  const onCancelRef = useRef(onCancel);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    onCancelRef.current = onCancel;
+  }, [onCancel]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setShowResult(false);
+      setResultType(null);
+      // Clear any existing timer when modal opens
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if ((showSuccess || showError) && !timerRef.current) {
+      setShowResult(true);
+      setResultType(showSuccess ? 'success' : 'error');
+      timerRef.current = setTimeout(() => {
+        setShowResult(false);
+        setResultType(null);
+        onCancelRef.current(); // Close modal after showing result
+        timerRef.current = null;
+      }, 2000);
+    }
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [showSuccess, showError]);
+
+  const handleConfirm = async () => {
+    setIsLoading(true);
+    try {
+      await onConfirm();
+    } catch (error) {
+      console.error('Confirmation action failed:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-foreground/60 z-50 flex items-center justify-center p-4">
+      <div className={`bg-card text-card-foreground border border-border max-w-md w-full p-6`}>
+        {showResult ? (
+          <div className="text-center">
+            <div className={`w-16 h-16 mx-auto mb-4 flex items-center justify-center`}>
+              {resultType === 'success' ? (
+                <svg className="w-8 h-8 text-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+              ) : (
+                <svg className="w-8 h-8 text-destructive" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              )}
+            </div>
+            <h3 className={`text-xl font-bold mb-2 ${resultType === 'success' ? 'text-foreground' : 'text-destructive'}`}>
+              {resultType === 'success' ? 'Success!' : 'Error'}
+            </h3>
+            <p className={`text-sm ${resultType === 'success' ? 'text-muted-foreground' : 'text-destructive'}`}>
+              {resultType === 'success' ? successMessage : errorMessage}
+            </p>
+          </div>
+        ) : (
+          <>
+            <h3 className="text-xl font-bold mb-3">{title}</h3>
+            <p className="text-muted-foreground mb-6">{message}</p>
+            <div className="flex gap-3">
+              <button
+                onClick={onCancel}
+                disabled={disabled || isLoading}
+                className="flex-1 px-4 py-2 bg-secondary text-secondary-foreground hover:bg-secondary/70 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {cancelText}
+              </button>
+              <button
+                onClick={handleConfirm}
+                disabled={disabled || isLoading}
+                className="flex-1 px-4 py-2 bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                {isLoading ? (
+                  <>
+                    <div className="animate-spin h-4 w-4 border-b-2 border-white"></div>
+                    <span>Processing...</span>
+                  </>
+                ) : (
+                  confirmText
+                )}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ConfirmationModal;

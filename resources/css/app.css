@@ -1,0 +1,172 @@
+@import 'tailwindcss';
+
+@plugin 'tailwindcss-animate';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+    --font-sans:
+        'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+    /* Dub sheet: cool paper, ink, one action color. Platform hues are data only. */
+    --background: #eceeea;
+    --foreground: #15181d;
+    --card: #f5f6f3;
+    --card-foreground: #15181d;
+    --popover: #f5f6f3;
+    --popover-foreground: #15181d;
+    --primary: #2f3df5;
+    --primary-foreground: #ffffff;
+    --secondary: #e0e3dd;
+    --secondary-foreground: #15181d;
+    --muted: #e0e3dd;
+    --muted-foreground: #596069;
+    --accent: #dfe2fb;
+    --accent-foreground: #15181d;
+    --destructive: #c4261d;
+    --destructive-foreground: #ffffff;
+    --border: #c9cdc6;
+    --input: #b4b9b1;
+    --ring: #2f3df5;
+    --chart-1: #1ed760;
+    --chart-2: #f0372f;
+    --chart-3: #a238ff;
+    --chart-4: #2f3df5;
+    --chart-5: #15181d;
+    --radius: 0.25rem;
+    --sidebar: #eceeea;
+    --sidebar-foreground: #15181d;
+    --sidebar-primary: #2f3df5;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #dfe2fb;
+    --sidebar-accent-foreground: #15181d;
+    --sidebar-border: #c9cdc6;
+    --sidebar-ring: #2f3df5;
+
+    --spotify: #1ed760;
+    --youtube: #f0372f;
+    --deezer: #a238ff;
+}
+
+.dark {
+    --background: #13161b;
+    --foreground: #eceeea;
+    --card: #1a1e25;
+    --card-foreground: #eceeea;
+    --popover: #1a1e25;
+    --popover-foreground: #eceeea;
+    --primary: #7b86ff;
+    --primary-foreground: #0d0f14;
+    --secondary: #232831;
+    --secondary-foreground: #eceeea;
+    --muted: #232831;
+    --muted-foreground: #9aa1ab;
+    --accent: #262c4d;
+    --accent-foreground: #eceeea;
+    --destructive: #ff6b62;
+    --destructive-foreground: #0d0f14;
+    --border: #2d333d;
+    --input: #3a414c;
+    --ring: #7b86ff;
+    --sidebar: #13161b;
+    --sidebar-foreground: #eceeea;
+    --sidebar-primary: #7b86ff;
+    --sidebar-primary-foreground: #0d0f14;
+    --sidebar-accent: #262c4d;
+    --sidebar-accent-foreground: #eceeea;
+    --sidebar-border: #2d333d;
+    --sidebar-ring: #7b86ff;
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+        font-variant-numeric: tabular-nums;
+        font-optical-sizing: auto;
+    }
+
+    h1, h2, h3 {
+        font-variation-settings: 'wdth' 100;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    input, textarea {
+        @apply focus:outline-none focus:ring-2 focus:ring-ring/40;
+    }
+}
+
+/* Route strip: the one animated moment. A line draws between two service marks. */
+@keyframes route-draw {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+.route-line { transform-origin: left; }
+.route-line[data-live='true'] { animation: route-draw 700ms cubic-bezier(.2,.7,.2,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+    .route-line[data-live='true'] { animation: none; }
+}
