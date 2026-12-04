@@ -61,13 +61,7 @@ RUN chmod -R 777 storage bootstrap/cache database
 # Create SQLite database if using SQLite
 RUN touch database/database.sqlite
 
-# Cache configs for production
-RUN php artisan config:cache || true
-RUN php artisan route:cache || true
-RUN php artisan view:cache || true
-
 EXPOSE 7860
 
-# CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT:-7860}
-# CMD tail -f storage/logs/laravel.log & php artisan serve --host=0.0.0.0 --port=${PORT:-7860}
-CMD php artisan optimize:clear && tail -f storage/logs/laravel.log & php artisan serve --host=0.0.0.0 --port=${PORT:-7860}
+# Stream the Laravel log to the container output, then serve
+CMD tail -F storage/logs/laravel.log & exec php artisan serve --host=0.0.0.0 --port=${PORT:-7860}
